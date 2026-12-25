@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thu nhịp gõ phím</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF6FF; --surface:#FFFFFF; --ink:#1F2F46; --muted:#5E7391; --line:#D9E6F7;
+  --accent:#2F6FD6; --accent-ink:#FFFFFF; --accent-soft:#DCEBFF; --tip:#EAF3FF; --hl:#BFE6F2;
+  --p1:#A9CCF7; --p2:#B9C3F5; --p3:#A6E0E6; --p4:#C9D9FA; --p5:#9FD8F0;
+  --bar-off:#E3EDF9; --warn:#B5532B; --ok:#2E8B68;
+  --shadow:0 8px 28px rgba(60,110,190,.13);
+  --page:linear-gradient(160deg,#EEF6FF 0%,#E8EEFF 55%,#E6F7FA 100%);
+  --sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101826;--surface:#172236;--ink:#E8F0FB;--muted:#A9B9D0;--line:#2A3B57;--accent:#7FB2FF;--accent-ink:#0E1A2E;--accent-soft:#213453;--tip:#1C2B45;--hl:#2F6F86;
+    --p1:#6FA8E8;--p2:#8E9BEA;--p3:#5FC1CC;--p4:#7FA3E0;--p5:#69B8E0;--bar-off:#2A3B57;--warn:#F0A06A;--ok:#58C99C;
+    --shadow:0 8px 28px rgba(0,0,0,.35);--page:linear-gradient(160deg,#101826 0%,#14203A 55%,#102430 100%);color-scheme:dark}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:var(--page);background-attachment:fixed;color:var(--ink);font:400 16px/1.65 var(--sans)}
+main{max-width:780px;margin:0 auto;padding:36px 20px 72px}
+.ic{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}
+.badge{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:14px;background:var(--accent-soft);color:var(--accent);flex:none}
+.badge.big{width:52px;height:52px;border-radius:18px;margin-bottom:14px;font-size:1.5rem}
+h1{font-size:1.85rem;line-height:1.25;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+h1 .hl{background:linear-gradient(transparent 62%,var(--hl) 62%);padding:0 .15em;border-radius:4px}
+h2{display:flex;align-items:center;gap:10px;font-size:1.1rem;margin:0 0 14px;font-weight:700}
+h2 .badge{width:34px;height:34px;border-radius:12px;font-size:1rem}
+p{margin:0 0 12px;max-width:68ch}
+.muted{color:var(--muted)}
+.tips{background:var(--tip);border-radius:20px;padding:10px 18px;margin:18px 0 0}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:12px;align-items:center;padding:9px 0}
+.steps li+li{border-top:1px dashed var(--line)}
+.steps .badge{width:34px;height:34px;border-radius:12px;background:var(--surface);font-size:1rem}
+section{background:var(--surface);border-radius:24px;padding:24px;margin-top:20px;box-shadow:var(--shadow)}
+.form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end}
+label{display:block;font-size:.9rem;font-weight:600;margin-bottom:6px}
+input,select,button{font:inherit;color:inherit}
+input[type=text],select{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:0;background:var(--accent-soft);padding:11px 22px;border-radius:999px;font-weight:600;transition:transform .12s}
+button:hover{transform:translateY(-1px)}
+button.primary{background:var(--accent);color:var(--accent-ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--p2);outline-offset:2px}
+.hidden{display:none!important}
+.who{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.who span{color:var(--muted);display:inline-flex;align-items:center;gap:8px}
+.strip{display:grid;grid-template-columns:repeat(26,1fr);gap:3px;margin:8px 0 16px;padding:14px 10px 6px;background:var(--tip);border-radius:18px}
+.col{display:flex;flex-direction:column;align-items:center;min-width:0}
+.well{height:84px;width:100%;display:flex;align-items:flex-end}
+.bar{width:100%;height:4px;background:var(--bar-off);border-radius:8px 8px 3px 3px;transition:height .12s}
+.col.ok:nth-child(5n+1) .bar{background:var(--p1)}
+.col.ok:nth-child(5n+2) .bar{background:var(--p2)}
+.col.ok:nth-child(5n+3) .bar{background:var(--p3)}
+.col.ok:nth-child(5n+4) .bar{background:var(--p4)}
+.col.ok:nth-child(5n+5) .bar{background:var(--p5)}
+.col.bad .bar{background:var(--warn)}
+.ch{font:500 clamp(.6rem,2.6vw,1.05rem)/1.9 var(--mono);color:var(--muted);border-bottom:2px solid transparent;width:100%;text-align:center}
+.col.ok .ch{color:var(--ink)}
+.col.cur .ch{border-bottom-color:var(--accent);color:var(--ink)}
+.col.bad .ch{color:var(--warn)}
+#typing{width:100%;padding:15px 18px;font:500 1.15rem var(--mono);border:2px solid var(--line);border-radius:18px;background:var(--surface)}
+#typing:focus{border-color:var(--p1);box-shadow:0 0 0 4px color-mix(in srgb,var(--p1) 40%,transparent);outline:none}
+.msg{min-height:1.6em;margin:12px 0 0;font-weight:600}
+.msg.warn{color:var(--warn)} .msg.ok{color:var(--ok)}
+.prog{height:12px;background:var(--bar-off);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3));border-radius:999px;transition:width .25s}
+.progline{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.progline p{margin:0}
+@media (prefers-reduced-motion:reduce){.bar,.prog i,button{transition:none}button:hover{transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-keyboard" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-enter" viewBox="0 0 24 24"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+<symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+</defs></svg>
+<main>
+  <div class="badge big"><svg class="ic" aria-hidden="true"><use href="#i-keyboard"/></svg></div>
+  <h1>Gõ câu mẫu để thu <span class="hl">nhịp gõ phím</span></h1>
+  <p class="muted">Trang ghi lại thời gian bạn giữ và nhả từng phím để huấn luyện mô hình nhận diện người gõ. Trang không ghi nội dung nào khác. Mỗi mẫu hợp lệ được tự lưu ngay, bạn không cần sao chép hay gửi gì thêm.</p>
+  <div class="tips">
+    <ol class="steps">
+      <li><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span><span>Tắt bộ gõ tiếng Việt, chuyển sang tiếng Anh (EN), và dùng bàn phím máy tính.</span></li>
+      <li><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-enter"/></svg></span><span>Gõ đúng câu mẫu, không xoá hay sửa, rồi nhấn Enter. Gõ sai thì nhấn Esc để gõ lại.</span></li>
+      <li><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span><span>Gõ đủ 50 mẫu thì xong phiên. Phiên 2 làm sau phiên 1 ít nhất một ngày, dùng lại đúng mã của bạn.</span></li>
+      <li><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-smile"/></svg></span><span>Hãy gõ tự nhiên như bình thường.</span></li>
+    </ol>
+  </div>
+
+  <section id="setup">
+    <h2><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span>Thông tin của bạn</h2>
+    <div class="form">
+      <div><label for="pid">Mã người tham gia</label><input id="pid" type="text" maxlength="12" placeholder="Ví dụ P01" autocomplete="off"></div>
+      <div><label for="session">Phiên</label><select id="session"><option value="1">Phiên 1</option><option value="2">Phiên 2</option></select></div>
+      <div><label for="kb">Bàn phím</label><select id="kb"><option value="laptop">Bàn phím laptop</option><option value="external">Bàn phím rời</option></select></div>
+      <div><button id="start" class="primary" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Bắt đầu gõ</button></div>
+    </div>
+    <p id="setupMsg" class="msg warn" role="status"></p>
+    <p class="muted"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg> Dùng mã do người thu thập đưa, không dùng tên thật.</p>
+  </section>
+
+  <section id="task" class="hidden">
+    <div class="who">
+      <span><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span id="whoText"></span></span>
+      <button id="change" type="button"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg>Đổi người hoặc phiên</button>
+    </div>
+    <h2><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-keyboard"/></svg></span>Gõ câu này</h2>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <label for="typing" class="muted" style="font-weight:400">Gõ vào ô bên dưới rồi nhấn Enter</label>
+    <input id="typing" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+    <button id="retry" class="hidden" type="button"><svg class="ic" aria-hidden="true"><use href="#i-retry"/></svg>Thử gửi lại các mẫu chưa lưu</button>
+    <div class="prog"><i id="progBar"></i></div>
+    <div class="progline"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><p id="progText"></p></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var PHRASE = "Toi hoc Deep Learning 2026";
+  var N = PHRASE.length, TARGET = 50, MAXGAP = 3000;
+  var $ = function(id){ return document.getElementById(id); };
+  var strip = $("strip"), typing = $("typing"), msgEl = $("msg");
+  var setup = null, count = 0, pending = [];
+  var recs = [], downMap = {}, dirty = false, done = false;
+
+  var cols = [];
+  for (var i = 0; i < N; i++){
+    var c = document.createElement("div"); c.className = "col";
+    var w = document.createElement("div"); w.className = "well";
+    var b = document.createElement("div"); b.className = "bar"; w.appendChild(b);
+    var ch = document.createElement("div"); ch.className = "ch";
+    ch.textContent = PHRASE[i] === " " ? "\u2423" : PHRASE[i];
+    c.appendChild(w); c.appendChild(ch); strip.appendChild(c);
+    cols.push({el:c, bar:b});
+  }
+  function paintChars(){
+    var v = typing.value;
+    for (var i = 0; i < N; i++){
+      var cls = "col";
+      if (i < v.length) cls += v[i] === PHRASE[i] ? " ok" : " bad";
+      else if (i === v.length) cls += " cur";
+      cols[i].el.className = cls;
+    }
+  }
+  function say(t, kind){ msgEl.textContent = t; msgEl.className = "msg" + (kind ? " " + kind : ""); }
+  function resetAttempt(){
+    recs = []; downMap = {}; dirty = false; done = false; typing.value = "";
+    cols.forEach(function(c){ c.bar.style.height = "3px"; });
+    paintChars(); say("");
+  }
+  function today(){
+    var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function updateProgress(){
+    $("progBar").style.width = Math.min(100, count / TARGET * 100) + "%";
+    $("progText").textContent = "Đã lưu " + count + " trên " + TARGET + " mẫu.";
+    $("retry").classList.toggle("hidden", pending.length === 0);
+    if (count >= TARGET){ typing.disabled = true; say("Đủ " + TARGET + " mẫu rồi, cảm ơn bạn rất nhiều!", "ok"); }
+    else typing.disabled = false;
+  }
+  function showTask(){
+    $("setup").classList.add("hidden"); $("task").classList.remove("hidden");
+    var kbName = setup.kb === "laptop" ? "bàn phím laptop" : "bàn phím rời";
+    $("whoText").textContent = "Mã " + setup.pid + ", phiên " + setup.session + ", " + kbName + ".";
+    resetAttempt(); updateProgress(); if (!typing.disabled) typing.focus();
+  }
+
+  $("start").addEventListener("click", function(){
+    var pid = $("pid").value.trim();
+    if (!/^[A-Za-z0-9_-]{1,12}$/.test(pid)){ $("setupMsg").textContent = "Mã chỉ gồm chữ không dấu, số, gạch và tối đa 12 ký tự."; return; }
+    setup = {pid: pid, session: $("session").value, kb: $("kb").value};
+    $("setupMsg").textContent = "Đang kết nối...";
+    google.script.run
+      .withSuccessHandler(function(n){ count = n; pending = []; $("setupMsg").textContent = ""; showTask(); })
+      .withFailureHandler(function(){ $("setupMsg").textContent = "Không kết nối được máy chủ. Hãy thử lại sau ít giây."; })
+      .getCount(setup.pid, setup.session);
+  });
+  $("change").addEventListener("click", function(){
+    $("task").classList.add("hidden"); $("setup").classList.remove("hidden");
+  });
+
+  typing.addEventListener("paste", function(e){ e.preventDefault(); say("Không dán được, hãy tự gõ.", "warn"); });
+  typing.addEventListener("drop", function(e){ e.preventDefault(); });
+  typing.addEventListener("input", function(){
+    paintChars();
+    var v = typing.value;
+    if (v && PHRASE.indexOf(v) !== 0){ dirty = true; say("Gõ sai rồi. Nhấn Esc để gõ lại.", "warn"); }
+  });
+  typing.addEventListener("keydown", function(e){
+    if (e.key === "Process" || e.isComposing){ dirty = true; say("Bộ gõ tiếng Việt đang bật. Chuyển sang EN rồi nhấn Esc.", "warn"); return; }
+    if (["Shift","Control","Alt","Meta","CapsLock","Tab"].indexOf(e.key) >= 0) return;
+    if (e.key === "Escape"){ e.preventDefault(); resetAttempt(); return; }
+    if (e.key === "Enter"){ e.preventDefault(); submit(); return; }
+    if (e.repeat){ e.preventDefault(); return; }
+    if (e.key === "Unidentified"){ dirty = true; say("Hãy dùng bàn phím máy tính thay vì bàn phím ảo.", "warn"); return; }
+    if (done) resetAttempt();
+    if (e.key === "Backspace" || e.key === "Delete" || e.key.indexOf("Arrow") === 0 || e.key === "Home" || e.key === "End"){
+      e.preventDefault(); dirty = true; say("Không dùng phím xoá hoặc mũi tên. Nhấn Esc để gõ lại.", "warn"); return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+    if (recs.length >= N){ e.preventDefault(); dirty = true; say("Đã đủ ký tự. Nhấn Enter, hoặc Esc để gõ lại.", "warn"); return; }
+    var rec = {code: e.code, key: e.key, down: performance.now(), up: null};
+    recs.push(rec); downMap[e.code] = rec;
+  });
+  typing.addEventListener("keyup", function(e){
+    var r = downMap[e.code];
+    if (r && r.up === null){
+      r.up = performance.now(); delete downMap[e.code];
+      var idx = recs.indexOf(r);
+      if (idx >= 0 && idx < N) cols[idx].bar.style.height = Math.max(3, Math.min(1, (r.up - r.down) / 220) * 84) + "px";
+    }
+  });
+
+  function reject(t){ say(t, "warn"); recs = []; downMap = {}; dirty = true; }
+  function submit(){
+    if (typing.disabled) return;
+    if (dirty){ say("Mẫu này có lỗi. Nhấn Esc để gõ lại.", "warn"); return; }
+    if (typing.value !== PHRASE){ say("Chưa gõ đủ câu mẫu.", "warn"); return; }
+    if (recs.length !== N || recs.some(function(r){ return r.up === null; }) || recs.map(function(r){ return r.key; }).join("") !== PHRASE){
+      reject("Mẫu không hợp lệ (có thể do thả phím chưa xong). Nhấn Esc để gõ lại."); return;
+    }
+    for (var i = 1; i < N; i++){
+      if (recs[i].down - recs[i-1].down > MAXGAP){ reject("Có quãng dừng quá lâu giữa hai phím. Nhấn Esc rồi gõ liền mạch hơn."); return; }
+    }
+    var t0 = recs[0].down, d = [], u = [];
+    recs.forEach(function(r){ d.push(Math.round((r.down - t0) * 10) / 10); u.push(Math.round((r.up - t0) * 10) / 10); });
+    var s = {
+      sid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      pid: setup.pid, session: setup.session, kb: setup.kb, date: today(), d: d, u: u
+    };
+    typing.value = ""; recs = []; downMap = {}; done = true;
+    send(s);
+  }
+
+  function fail(s, err){
+    if (err === "full"){ say("Phiên này đã đủ mẫu.", "ok"); return; }
+    if (!pending.some(function(x){ return x.sid === s.sid; })) pending.push(s);
+    say("Chưa lưu được mẫu này (mạng yếu?). Bạn cứ gõ tiếp, rồi bấm \"Thử gửi lại\".", "warn");
+    updateProgress();
+  }
+  function send(s){
+    say("Đang lưu...");
+    google.script.run
+      .withSuccessHandler(function(r){
+        if (r && r.ok){
+          count = r.count;
+          pending = pending.filter(function(x){ return x.sid !== s.sid; });
+          say("Đã lưu mẫu " + count + ".", "ok"); updateProgress();
+        } else fail(s, r && r.error);
+      })
+      .withFailureHandler(function(){ fail(s); })
+      .saveSample(s);
+  }
+  $("retry").addEventListener("click", function(){
+    pending.slice().forEach(send);
+  });
+
+  paintChars();
+})();
+</script>
+</body>
+</html>
